@@ -1,4 +1,14 @@
-# Deutsch Meister 3.14.0
+# Deutsch Meister 3.15.0
+
+## What's new in 3.15.0
+
+- Learning sessions save the remaining queue and current position in IndexedDB. A refresh or interruption restores the same SM-2/Leitner session; the review schedule, review log and next-card checkpoint commit atomically.
+- Repeated Home renders no longer reinitialize or replay the current card. Rating is guarded against duplicate submissions, and a missing vocabulary record pauses the session instead of silently skipping it.
+- Daily Activity counts completed vocabulary review records only and displays each day's numeric review count. Quiz and other log events no longer inflate the chart; historical review logs are retained.
+- Progress distribution uses an aligned two-column layout.
+- Flashcard verb Präsens forms appear in a compact two-row table with six pronoun columns.
+- Flashcard vocabulary typography shrinks only when a word exceeds the available card width; short and ordinary words retain the default size.
+- Stories adds persistent Read and Listen modes, adjustable 14–24 px text size, and bold clickable highlighting for words found in the personal Library, including supported inflected forms.
 
 ## What's new in 3.14.0
 
@@ -82,3 +92,7 @@ npm test
 ```
 
 Tests are source-level and mocked checks; they do not prove actual audio generation on a physical device. Before release, run the vendor command, run the full suite, then test a fresh install, cached offline startup, voice switching, deletion and playback on iPhone Safari/iOS 26. No iPhone 16 / iOS 26 verification is claimed until that test has actually been performed.
+
+## Session recovery and reading preferences
+
+Active flashcard sessions are checkpointed in IndexedDB after every successfully saved review. If the app reloads unexpectedly, it restores the remaining queue and the original review method. The schedule, review log and session checkpoint are written atomically. Stories reading mode and text size are saved as user settings.
