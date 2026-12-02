@@ -9,6 +9,11 @@ export function hasLearningHistory(word, reviewLogs = []) {
   return hasStateHistory || hasLegacyHistory || reviewLogs.some(x => x.wordId === word?.id && x.type === 'review');
 }
 
+export const ACTIVE_STUDY_SESSION_ID = 'active-study-session';
+export function createStudySession(queue,{method='sm2',date='',now=new Date()}={}){const queueIds=(queue||[]).map(word=>word?.id).filter(Boolean);if(!queueIds.length)return null;const timestamp=now.toISOString();return{id:ACTIVE_STUDY_SESSION_ID,type:'study',method,date,queueIds,completedCount:0,totalCount:queueIds.length,startedAt:timestamp,updatedAt:timestamp};}
+export function checkpointStudySession(session,remainingQueue,completedCount,now=new Date()){const queueIds=(remainingQueue||[]).map(word=>word?.id).filter(Boolean);if(!session||!queueIds.length)return null;return{...session,queueIds,completedCount:Math.max(0,Number(completedCount)||0),updatedAt:now.toISOString()};}
+export function restoreStudySession(session,words=[]){if(!session||session.id!==ACTIVE_STUDY_SESSION_ID||!['sm2','leitner'].includes(session.method)||!Array.isArray(session.queueIds))return null;const byId=new Map((words||[]).map(word=>[word.id,word])),queue=session.queueIds.map(id=>byId.get(id)).filter(Boolean);if(!queue.length)return null;return{queue,method:session.method,completedCount:Math.max(0,Number(session.completedCount)||0),totalCount:Math.max(queue.length,Number(session.totalCount)||0)};}
+
 export function buildDailyStudyQueue({ words, reviewLogs, duePredicate, date, newWordsPerDay = 10, method = 'sm2' }) {
   const active = words || [];
   const history = reviewLogs || [];
