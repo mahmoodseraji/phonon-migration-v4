@@ -43,7 +43,7 @@ test('swipe classes are reset for each card and the swipe animation is not overr
 });
 
 test('service worker cache is versioned 3.10.1 and navigation ignores query strings', () => {
-  assert.match(sw, /deutsch-meister-v3\.14\.0/);
+  assert.match(sw, /deutsch-meister-v3\.15\.0/);
   assert.match(sw, /ignoreSearch/);
 });
 
@@ -52,11 +52,11 @@ test('an unrated new word is not consumed merely by opening the card', () => {
   assert.doesNotMatch(show, /type:'new_word'/);
   const rate = app.slice(app.indexOf('async function rateWord'), app.indexOf('function renderLibrary'));
   assert.match(rate, /wasNew=!hasLearningHistory\(fresh,logs\)/);
-  assert.match(rate, /putReviewResult\(updated,entries\)/);
+  assert.match(rate, /putReviewResult\(updated,entries,checkpoint\)/);
 });
 
 test('review writes schedule and logs in one IndexedDB transaction', () => {
-  assert.match(db, /transaction\(\['words', 'reviewLogs'\], 'readwrite'\)/);
+  assert.match(db, /transaction\(stores, 'readwrite'\)/);
   assert.match(db, /export function putReviewResult/);
 });
 
