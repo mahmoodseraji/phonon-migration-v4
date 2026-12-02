@@ -103,3 +103,7 @@ Tests are source-level and mocked checks; they do not prove actual audio generat
 ## Session recovery and reading preferences
 
 Active flashcard sessions are checkpointed in IndexedDB after every successfully saved review. If the app reloads unexpectedly, it restores the remaining queue and the original review method. The schedule, review log and session checkpoint are written atomically. Stories reading mode and text size are saved as user settings.
+
+## 3.16.0 validation scope
+
+The regression suite covers flashcard editor focus restoration, German justified story typography, Progress chart geometry and the semantic Vocabulary Status table. Automated checks do not replace a final visual check in desktop browsers and iPhone Safari; the flashcard editor return-focus behaviour should be confirmed on the target iPhone before treating the reported device-specific border as fully resolved.
