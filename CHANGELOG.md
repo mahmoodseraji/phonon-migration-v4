@@ -1,3 +1,12 @@
+## 3.15.0 — Session recovery, progress and reading refinements
+
+- Added durable active-study checkpoints and automatic session restoration after interruption.
+- Review schedule, review logs and remaining session queue now commit in one IndexedDB transaction.
+- Repeated Home renders no longer replay or replace the current flashcard; duplicate ratings are guarded.
+- Daily Activity counts review records only and labels daily quantities; progress distribution uses two aligned columns.
+- Flashcard verb forms use a compact two-row, six-column Präsens table; long vocabulary entries adapt to available card width without enlarging short words.
+- Stories supports persistent Read/Listen modes, adjustable text size and bold matching of existing personal vocabulary.
+
 ## 3.9.0 — Stories reading workspace
 
 - Added DOCX and TXT story import, including direct loading of the repository's `Deutsc_geschafte.docx`.
