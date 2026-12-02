@@ -76,14 +76,17 @@ export async function getSetting(key, fallback) {
 export const setSetting = (key, value) => put('settings', { key, value });
 
 /** Atomically persist a vocabulary schedule and its related review-log entries. */
-export function putReviewResult(word, logEntries = []) {
+export function putReviewResult(word, logEntries = [], sessionRecord = undefined) {
   return new Promise((resolve, reject) => {
     if (!dbRef) { reject(new Error('Database is not open.')); return; }
     let tx;
     try {
-      tx = dbRef.transaction(['words', 'reviewLogs'], 'readwrite');
+      const stores = sessionRecord === undefined ? ['words', 'reviewLogs'] : ['words', 'reviewLogs', 'sessions'];
+      tx = dbRef.transaction(stores, 'readwrite');
       tx.objectStore('words').put(word);
       for (const entry of logEntries) tx.objectStore('reviewLogs').put(entry);
+      if (sessionRecord === null) tx.objectStore('sessions').delete('active-study-session');
+      else if (sessionRecord) tx.objectStore('sessions').put(sessionRecord);
     } catch (error) { reject(error); return; }
     tx.oncomplete = () => resolve();
     tx.onabort = tx.onerror = () => reject(tx.error || new Error('Could not save the review.'));
