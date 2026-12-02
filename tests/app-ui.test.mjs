@@ -105,7 +105,7 @@ test('imported CSV batches can be exported and safely updated by stable ID', asy
  assert.match(app,/data-export-import-batch/);assert.match(app,/data-update-import-batch/);
  assert.match(app,/function updateImportBatch/);assert.match(app,/row\.id/);
  assert.match(app,/Duplicate word in CSV/);assert.match(app,/already exists outside this batch/);
- assert.match(db,/function replaceImportBatch/);assert.match(db,/transaction\(\['words','reviewLogs'\],'readwrite'\)/);
+ assert.match(db,/function replaceImportBatch/);assert.match(db,/transaction\(stores, 'readwrite'\)/);
 });
 test('failed Phonon playback does not silently switch to a system voice',()=>{assert.match(app,/No voice fallback was used/);assert.match(app,/This voice is not downloaded yet/);});
 
@@ -245,4 +245,33 @@ test('flashcard edit control occupies a dedicated toolbar row above vocabulary c
  assert.ok(back.indexOf('study-card-back-tools')<back.indexOf('id="studyAnswer"'));
  assert.match(css,/\.study-card-back-tools\{display:flex/);
  assert.doesNotMatch(css,/\.study-card-back-tools\{position:absolute/);
+});
+
+test('learning sessions checkpoint the remaining queue atomically and restore after reload',async()=>{
+ const db=await readFile(new URL('../js/db.js',import.meta.url),'utf8'),study=await readFile(new URL('../js/study-session.js',import.meta.url),'utf8');
+ assert.match(app,/restoreStudySession\(savedSession,words\)/);assert.match(app,/checkpointStudySession\(activeStudySession/);
+ assert.match(db,/transaction\(stores, 'readwrite'\)/);assert.match(db,/objectStore\('sessions'\)\.delete\('active-study-session'\)/);assert.match(db,/objectStore\('sessions'\)\.put\(sessionRecord\)/);
+ assert.match(study,/export function createStudySession/);assert.match(study,/export function restoreStudySession/);
+});
+test('re-rendering the Home view does not replay or replace the active flashcard',()=>{
+ assert.match(app,/if\(hasCurrent&&\$\('studyCard'\)\.dataset\.wordId!==String\(currentWord\.id\)\)showStudyWord\(\)/);
+ assert.match(app,/studyRatingInFlight/);assert.match(app,/This vocabulary entry is no longer available/);
+});
+test('daily activity chart counts only completed vocabulary reviews and labels the quantity',()=>{
+ assert.match(app,/for\(const log of logs\)if\(log\.type==='review'&&log\.date\)/);assert.match(app,/\$\{x\.n\} reviews on \$\{x\.date\}/);assert.match(app,/\$\{x\.n\} reviews/);
+});
+test('flashcard Präsens uses a two-row six-column table and adaptive word sizing',async()=>{
+ const flash=await readFile(new URL('../js/flashcard.js',import.meta.url),'utf8'),css=await readFile(new URL('../css/app.css',import.meta.url),'utf8');
+ assert.match(app,/flashcard-conjugation-table/);assert.match(flash,/export function presentConjugationColumns/);assert.match(app,/function fitStudyWord/);assert.match(app,/requestAnimationFrame\(fitStudyWord\)/);assert.match(css,/\.flashcard-conjugation-table/);
+});
+test('Stories provides persistent read/listen modes and adjustable text size',async()=>{
+ const css=await readFile(new URL('../css/app.css',import.meta.url),'utf8');
+ for(const id of ['storyReadingMode','storyListeningMode','storyTextSmaller','storyTextLarger','storyTextSize'])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(app,/function applyStoryReaderPreferences/);assert.match(app,/setSetting\('storyTextSize',size\)/);assert.match(app,/setSetting\('storyReadingMode',mode\)/);assert.match(css,/\.story-reader\.reading-mode \.story-audio-toolbar/);
+});
+test('Stories highlights existing Library vocabulary while preserving clickable word lookup',()=>{
+ assert.match(app,/findStoryVocabularyEntry\(m\[0\]\)/);assert.match(app,/known\?' in-library'/);assert.match(app,/function getStoryVocabularyIndex/);
+});
+test('progress distribution is a balanced two-column grid',async()=>{
+ const css=await readFile(new URL('../css/app.css',import.meta.url),'utf8');assert.match(css,/\.method-snapshot\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
