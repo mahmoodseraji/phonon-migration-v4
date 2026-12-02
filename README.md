@@ -1,4 +1,11 @@
-# Deutsch Meister 3.15.0
+## Deutsch Meister 3.16.0
+
+### What's new in 3.16.0
+
+- Fixed flashcard editor focus restoration after saving; the outer card no longer receives the unintended focus outline, while accessible keyboard focus indicators are retained.
+- Stories paragraphs use German-aware full justification and automatic hyphenation for a more book-like reading experience.
+- Progress Activity chart spacing and bar sizing now reserve clear space below the title and keep numeric labels visible.
+- Vocabulary Status now uses a semantic Category / Words table with consistently aligned counts and working category drill-down.
 
 ## What's new in 3.15.0
 

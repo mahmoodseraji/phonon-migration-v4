@@ -1,3 +1,11 @@
+## 3.16.0 — Flashcard focus, reading and Progress layout fixes
+
+- Fixed the flashcard editor return-focus path: after saving the active word, focus is returned to the edit control inside the card rather than leaving Safari to restore focus to the outer card. Existing keyboard focus indicators remain enabled.
+- Stories paragraphs now use German-aware justified alignment, inter-word justification, and automatic hyphenation for a book-like reading layout on desktop and mobile.
+- Added vertical separation and chart-height constraints so Activity labels and bars remain below the chart title without overflowing the chart area.
+- Replaced the Vocabulary Status category/count flex rows with a semantic two-column Category / Words table. Category drill-down remains clickable and numbers align consistently.
+- Added regression coverage for all four reported UI issues.
+
 ## 3.15.0 — Session recovery, progress and reading refinements
 
 - Added durable active-study checkpoints and automatic session restoration after interruption.

@@ -277,3 +277,36 @@ test('progress distribution is a balanced two-column grid',async()=>{
 });
 
 test('starting a learning session is guarded against rapid repeated taps',()=>{assert.match(app,/studyStartInFlight/);assert.match(app,/if\(studyRatingInFlight\|\|studyStartInFlight\|\|currentWord\)return/);});
+
+
+test('flashcard editor save restores focus to its edit control without suppressing card keyboard focus',async()=>{
+ const css=await readFile(new URL('../css/app.css',import.meta.url),'utf8');
+ assert.match(app,/if\(editingCurrent\)requestAnimationFrame\(\(\)=>\{const trigger=\$\('studyEditWord'\);if\(trigger\?\.isConnected\)trigger\.focus\(\{preventScroll:true\}\);\}\)/);
+ assert.match(app,/showStudyWord\(\{autoplay:false,preserveFace:true\}\)/);
+ assert.match(css,/\.study-card:focus-visible\{outline:2px solid var\(--accent\)\}/);
+ assert.match(css,/#studyEditWord:focus-visible\{outline:2px solid var\(--accent\)/);
+ assert.doesNotMatch(css,/\.study-card:focus-visible\{outline:none/);
+});
+
+test('Stories paragraphs use German-aware book-style justified alignment',async()=>{
+ const css=await readFile(new URL('../css/app.css',import.meta.url),'utf8');
+ assert.match(app,/<p lang="de">/);
+ assert.match(css,/\.story-paragraph p\{[^}]*text-align:justify/);
+ assert.match(css,/text-justify:inter-word/);
+ assert.match(css,/hyphens:auto/);
+});
+
+test('Progress activity chart reserves vertical space for its title and numeric labels',async()=>{
+ const css=await readFile(new URL('../css/app.css',import.meta.url),'utf8');
+ assert.match(css,/\.progress-section h2\{margin-bottom:20px\}/);
+ assert.match(css,/\.activity-chart\{height:150px;min-height:150px/);
+ assert.match(css,/\.activity-column i\{max-height:calc\(100% - 40px\)\}/);
+});
+
+test('Vocabulary Status uses a semantic two-column Category and Words table',async()=>{
+ const css=await readFile(new URL('../css/app.css',import.meta.url),'utf8');
+ assert.match(app,/<table class="status-table"><thead><tr><th scope="col">Category<\/th><th scope="col">Words<\/th>/);
+ assert.match(app,/class="status-category-link" data-distribution-index=/);
+ assert.match(css,/\.status-table\{width:100%;border-collapse:collapse;table-layout:fixed/);
+ assert.match(css,/\.status-table td:last-child\{font-variant-numeric:tabular-nums\}/);
+});
