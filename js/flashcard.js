@@ -14,7 +14,9 @@ export function studyPronunciationText(word = {}) {
   return article && lemma ? `${article} ${lemma}` : raw;
 }
 
-export function conjugationRows(word = {}) {
+export function presentConjugationColumns(word = {}){return [['ich',word.presentIch],['du',word.presentDu],['er/sie/es',word.presentEr],['wir',word.presentWir],['ihr',word.presentIhr],['sie/Sie',word.presentSie]];}
+
+export function conjugationRows(word = {}){
   const present = [['ich', word.presentIch], ['du', word.presentDu], ['er/sie/es', word.presentEr],
     ['wir', word.presentWir], ['ihr', word.presentIhr], ['sie/Sie', word.presentSie]]
     .filter(([, value]) => String(value || '').trim())
