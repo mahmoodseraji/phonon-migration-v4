@@ -283,7 +283,7 @@ test('flashcard editor save restores focus to its edit control without suppressi
  const css=await readFile(new URL('../css/app.css',import.meta.url),'utf8');
  assert.match(app,/if\(editingCurrent\)requestAnimationFrame\(\(\)=>\{const trigger=\$\('studyEditWord'\);if\(trigger\?\.isConnected\)trigger\.focus\(\{preventScroll:true\}\);\}\)/);
  assert.match(app,/showStudyWord\(\{autoplay:false,preserveFace:true\}\)/);
- assert.match(css,/\.study-card:focus-visible\{outline:2px solid var\(--accent\)\}/);
+ assert.match(css,/\.study-card:focus-visible\\s*\\{\\s*outline:\\s*2px solid var\\(--accent\\)/);
  assert.match(css,/#studyEditWord:focus-visible\{outline:2px solid var\(--accent\)/);
  assert.doesNotMatch(css,/\.study-card:focus-visible\{outline:none/);
 });
