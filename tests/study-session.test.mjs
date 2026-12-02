@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDailyStudyQueue, hasLearningHistory, sm2LearningStage, distributionFor } from '../js/study-session.js';
+import { buildDailyStudyQueue, hasLearningHistory, sm2LearningStage, distributionFor, createStudySession, checkpointStudySession, restoreStudySession } from '../js/study-session.js';
+import { schedule } from '../js/scheduler.js';
 
 const today = '2026-11-07';
 const learned = (id, method = 'sm2', dueDate = today) => ({
@@ -94,4 +95,39 @@ test('an opened but unrated new word remains available after an interrupted sess
   const afterRatingLogs = [{ id: 'r1', type: 'review', date: today, wordId: 'w1', algorithm: 'sm2' }, { id: 'n1', type: 'new_word', date: today, wordId: 'w1' }];
   const afterRating = buildDailyStudyQueue({ words, reviewLogs: afterRatingLogs, duePredicate: () => false, date: today, newWordsPerDay: 2 });
   assert.deepEqual(afterRating.map(w => w.id), ['w2']);
+});
+
+test('active study checkpoints restore only remaining cards and preserve the original total',()=>{
+ const queue=[fresh('a'),fresh('b'),fresh('c')],session=createStudySession(queue,{method:'leitner',date:today,now:new Date('2026-11-07T10:00:00Z')});
+ assert.equal(session.totalCount,3);
+ const checkpoint=checkpointStudySession(session,queue.slice(2),2,new Date('2026-11-07T10:02:00Z'));
+ const restored=restoreStudySession(checkpoint,queue);
+ assert.deepEqual(restored.queue.map(w=>w.id),['c']);assert.equal(restored.completedCount,2);assert.equal(restored.totalCount,3);assert.equal(restored.method,'leitner');
+ assert.equal(checkpointStudySession(session,[],3),null);
+});
+test('invalid or stale session checkpoints do not restore missing vocabulary',()=>{
+ assert.equal(restoreStudySession({id:'wrong',method:'sm2',queueIds:['a']},[fresh('a')]),null);
+ assert.equal(restoreStudySession({id:'active-study-session',method:'wrong',queueIds:['a']},[fresh('a')]),null);
+ assert.equal(restoreStudySession({id:'active-study-session',method:'sm2',queueIds:['deleted']},[fresh('a')]),null);
+});
+test('consecutive SM-2 and Leitner sessions complete without losing cards at varied queue sizes',()=>{
+ for(const method of ['sm2','leitner'])for(const quantity of [1,2,10,50,100]){
+  const dueCount=Math.ceil(quantity/2),due=Array.from({length:dueCount},(_,i)=>learned(method+'-due-'+quantity+'-'+i,method,today));
+  const freshWords=Array.from({length:quantity-dueCount},(_,i)=>fresh(method+'-new-'+quantity+'-'+i));
+  let words=[...freshWords,...due],logs=[];
+  const duePredicate=w=>(w.scheduling?.[method]?.dueDate||today)<=today;
+  const queue=buildDailyStudyQueue({words,reviewLogs:logs,duePredicate,date:today,newWordsPerDay:quantity,method});
+  assert.equal(queue.length,quantity,method+' queue size '+quantity);
+  let session=createStudySession(queue,{method,date:today});
+  for(let i=0;i<queue.length;i++){
+   const current=words.find(w=>w.id===queue[i].id),updated=schedule(current,'good',method,new Date('2026-11-07T12:00:00'));
+   const wasNew=!hasLearningHistory(current,logs);words=words.map(w=>w.id===updated.id?updated:w);
+   logs.push({id:'review-'+method+'-'+quantity+'-'+i,date:today,type:'review',wordId:updated.id,rating:'good',algorithm:method});
+   if(wasNew)logs.push({id:'new-'+method+'-'+quantity+'-'+i,date:today,type:'new_word',wordId:updated.id});
+   session=checkpointStudySession(session,queue.slice(i+1).map(w=>words.find(x=>x.id===w.id)),i+1);
+   if(i<queue.length-1){const restored=restoreStudySession(session,words);assert.equal(restored.queue.length,queue.length-i-1);assert.equal(restored.completedCount,i+1);}
+  }
+  assert.equal(session,null);
+  assert.equal(buildDailyStudyQueue({words,reviewLogs:logs,duePredicate,date:today,newWordsPerDay:quantity,method}).length,0);
+ }
 });
