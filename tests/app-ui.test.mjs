@@ -275,3 +275,5 @@ test('Stories highlights existing Library vocabulary while preserving clickable 
 test('progress distribution is a balanced two-column grid',async()=>{
  const css=await readFile(new URL('../css/app.css',import.meta.url),'utf8');assert.match(css,/\.method-snapshot\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
+
+test('starting a learning session is guarded against rapid repeated taps',()=>{assert.match(app,/studyStartInFlight/);assert.match(app,/if\(studyRatingInFlight\|\|studyStartInFlight\|\|currentWord\)return/);});
